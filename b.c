@@ -10,6 +10,8 @@
     #include <windows.h>
 #endif
 
+typedef int32_t word;
+
 typedef enum
 {
     TIDENT,
@@ -22,7 +24,7 @@ typedef enum
 typedef struct
 {
     tkind kind;
-    int val;
+    word val;
     char *loc;
     char len;
     char str[64];
@@ -106,7 +108,7 @@ struct node
 
     sym *s;
 
-    int val;
+    word val;
     int argc;
     int frame;
     int strid;
@@ -179,7 +181,7 @@ void errorat(token t, char *fmt, ...)
     exit(1);
 }
 
-void tadd(tkind kind, char *start, char *end, int val)
+void tadd(tkind kind, char *start, char *end, word val)
 {
     token t;
     t.kind = kind;
@@ -189,7 +191,7 @@ void tadd(tkind kind, char *start, char *end, int val)
     tokens[tokensc++] = t;
 }
 
-node *nadd(nkind kind, node *lhs, node *rhs, int val)
+node *nadd(nkind kind, node *lhs, node *rhs, word val)
 {
     node *n = &nodes[nodesc++];
     n->kind = kind;
@@ -275,7 +277,7 @@ void tknz()
 
         if (isdigit(*p))
         {
-            int val;
+            word val;
             char *start = p;
 
             if (*p == '0' && *(p + 1) == 'x')
@@ -307,7 +309,7 @@ void tknz()
 
         if (*p == '\'')
         {
-            int val = 0;
+            word val = 0;
             int i = 0;
             p++;
 
@@ -778,7 +780,7 @@ node *stmt()
         if (next.kind == TNUM && equal(tokens[pos + 2], ";"))
         {
             char name[8];
-            int init = next.val;
+            word init = next.val;
             sym *s;
             pos += 3;
             memcpy(name, t.loc, t.len);
